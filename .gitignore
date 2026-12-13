@@ -1,0 +1,6 @@
+*.db
+outputs/*.csv
+.streamlit/
+__pycache__/
+.pytest_cache/
+*.pyc
