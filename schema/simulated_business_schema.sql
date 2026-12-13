@@ -1,6 +1,7 @@
 PRAGMA foreign_keys = ON;
 
 DROP TABLE IF EXISTS compliance_audit_finding;
+DROP TABLE IF EXISTS audit_run;
 DROP TABLE IF EXISTS cross_border_transfer;
 DROP TABLE IF EXISTS retention_policy;
 DROP TABLE IF EXISTS loan;
@@ -43,7 +44,8 @@ CREATE TABLE txn (
     wallet_id INTEGER NOT NULL REFERENCES wallet_account(wallet_id),
     txn_type TEXT NOT NULL,
     amount_bwp REAL NOT NULL CHECK (amount_bwp >= 0),
-    txn_at TEXT NOT NULL
+    txn_at TEXT NOT NULL,
+    processing_purpose TEXT NOT NULL
 );
 
 CREATE TABLE loan (
@@ -76,9 +78,17 @@ CREATE TABLE retention_policy (
     owner TEXT NOT NULL
 );
 
+CREATE TABLE audit_run (
+    run_id TEXT PRIMARY KEY,
+    detected_at TEXT NOT NULL,
+    completed_at TEXT NOT NULL,
+    finding_count INTEGER NOT NULL CHECK (finding_count >= 0),
+    status TEXT NOT NULL CHECK (status IN ('completed','failed'))
+);
+
 CREATE TABLE compliance_audit_finding (
     finding_id INTEGER PRIMARY KEY AUTOINCREMENT,
-    run_id TEXT NOT NULL,
+    run_id TEXT NOT NULL REFERENCES audit_run(run_id),
     rule_id TEXT NOT NULL,
     finding_type TEXT NOT NULL,
     severity TEXT NOT NULL CHECK (severity IN ('critical','high','medium','low')),
@@ -93,4 +103,4 @@ CREATE TABLE compliance_audit_finding (
 CREATE INDEX idx_finding_run ON compliance_audit_finding(run_id);
 CREATE INDEX idx_finding_severity ON compliance_audit_finding(severity);
 CREATE INDEX idx_txn_wallet_time ON txn(wallet_id, txn_at);
-CREATE INDEX idx_consent_customer_time ON consent_record(customer_id, withdrawn_at);
+CREATE INDEX idx_consent_customer_purpose_time ON consent_record(customer_id, purpose, granted_at, withdrawn_at);

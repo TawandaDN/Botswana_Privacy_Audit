@@ -10,11 +10,13 @@ A fictional mobile-wallet operator wants an analyst to test whether basic data-p
 
 ## 3. Data
 
-`scripts/generate_data.py` creates a deterministic dataset with seed `20241213`. It uses generic synthetic identifiers and names, fixed relational structure, and deliberate seeded violations. The database is local SQLite (`privacy_ops.db`) so a reviewer needs no database service.
+`scripts/generate_data.py` creates a deterministic dataset with seed `20241213` and fixed as-of date `2026-12-13`. It uses generic synthetic identifiers and names, explicit transaction processing purposes, fixed relational structure, and deliberate seeded violations. The database is local SQLite (`privacy_ops.db`) so a reviewer needs no database service.
 
 ## 4. Method
 
-The audit engine defines rules as a list of dictionaries containing an ID, SQL query, severity, finding type, and Act reference. Each run writes a shared `run_id` to `compliance_audit_finding` and exports `outputs/audit_findings.csv`. The dashboard reads the findings table with cached queries and provides KPI cards, severity filtering, a CSV download, and two charts.
+The audit engine defines rules as a list of dictionaries containing an ID, SQL query, severity, finding type, and Act reference. Consent withdrawal checks match transaction purpose and evaluate later consent events, so a re-grant does not create a false finding and routine wallet activity is not treated as marketing processing. Each run receives a shared `run_id`, is recorded in `audit_run`, and appends findings without deleting prior evidence. CSV exports use fixed columns and atomic replacement.
+
+The Streamlit app bootstraps the synthetic database and first audit run when deployed from a clean checkout. Cached queries are keyed by database freshness and latest run ID, preventing stale results after a rerun.
 
 ## 5. Findings from the reproducible run
 
@@ -22,14 +24,14 @@ The seeded run produces **15 findings** across six control types. Counts below a
 
 | Finding type | Severity | Count | Reference |
 |---|---:|---:|---|
-| overdue_retention | high | 6 | s.23 (verified) |
-| unencrypted_omang | critical | 3 | s.62 (verified) |
-| unencrypted_biometric | critical | 2 | s.62 (verified) |
-| missing_consent | high | 2 | s.26 (verified) |
-| processing_after_withdrawal | critical | 1 | s.28 (verified) |
-| cross_border_without_dpa | high | 1 | s.56; s.74 (verified) |
+| overdue_retention | high | 6 | s.23 (heading verified) |
+| unencrypted_omang | critical | 3 | s.62 (heading verified) |
+| unencrypted_biometric | critical | 2 | s.62 (heading verified) |
+| missing_consent | high | 2 | s.26 (heading verified) |
+| processing_after_withdrawal | critical | 1 | s.28 (heading verified) |
+| cross_border_without_dpa | high | 1 | s.56; s.74 (heading verified) |
 
-The tests assert that each seeded violation produces at least one finding and that the seeded minimum counts are present.
+The tests assert that each seeded violation produces at least one finding and cover purpose mismatch, re-granted consent, fixed dates, run-history preservation, safe file handling, and stable empty-report headers.
 
 ## 6. What a DPO would do next
 
@@ -45,17 +47,17 @@ python scripts/generate_data.py && python scripts/pii_audit.py
 streamlit run dashboard/app.py
 ```
 
-Run tests with `pytest -q`. Full deployment notes are in [`docs/runbook.md`](docs/runbook.md).
+For a deliberate rebuild of an existing demo database, use `python scripts/generate_data.py --force`. Run tests with `pytest -q`. Full deployment notes are in [`docs/runbook.md`](docs/runbook.md).
 
 ## 8. Repo map and legal references
 
-- `schema/` — SQLite DDL for the nine-table simulated business schema.
-- `scripts/generate_data.py` — seeded data generator.
-- `scripts/pii_audit.py` — SQL rule engine and CSV export.
-- `dashboard/app.py` — Streamlit KPIs, explorer, download, and charts.
-- `tests/` — pytest evidence for seeded violations.
+- `schema/` — SQLite DDL for the nine business tables plus justified `audit_run` history table.
+- `scripts/generate_data.py` — fixed-date seeded data generator with safe atomic replacement.
+- `scripts/pii_audit.py` — purpose-aware SQL rule engine, durable run history, and atomic CSV export.
+- `dashboard/app.py` — Streamlit bootstrap, KPIs, explorer, download, and charts.
+- `tests/` — pytest evidence for seeded violations and review edge cases.
 - `docs/legal_reference_map.md` — source, section headings, and verification status.
 
-Legal reference status: every citation used in v1 was checked against the publicly visible section arrangement at [BotswanaLaws, Data Protection](https://www.botswanalaws.com/data-protection/). Section headings are verified; detailed operative wording was not quoted because the source page gates the full text. No unverified section numbers or deadlines are used.
+Legal reference status: every citation used in v1 was checked against the publicly visible section arrangement at [BotswanaLaws, Data Protection](https://www.botswanalaws.com/data-protection/). The labels say “heading verified” because the source page exposes section headings while gating full operative text. No unverified section numbers or deadlines are used.
 
 Documentation is additionally available under CC BY 4.0; code is MIT licensed. This repository is an educational portfolio using synthetic data only, not legal advice, with IDPC guidance pending.

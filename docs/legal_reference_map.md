@@ -6,11 +6,11 @@ The section numbers below were checked against the publicly visible arrangement 
 
 | Audit control | Act reference | Verification status | Use in this portfolio |
 |---|---|---|---|
-| Retention expiry and active deletion status | s.23 | Verified heading: “Storage limitation” | Flags records whose retention expiry has passed but remain active. |
-| Lawful basis / missing consent evidence | s.26 | Verified heading: “Lawfulness of processing” | Flags consent-based records with no granted consent event. |
-| Consent withdrawal followed by activity | s.28 | Verified heading: “Right to withdraw consent” | Flags transaction activity after a recorded withdrawal. |
-| Vendor DPA / processor contract control | s.56 | Verified heading: “Data processor governed by contract or law” | Supports a control test for a missing vendor contract flag. |
-| Encryption and security controls | s.62 | Verified heading: “Appropriate technical and organisational measures” | Flags unencrypted identity and biometric fields. |
-| International transfer control | s.74 | Verified heading: “General principle for transfers” | Flags active non-BW hosting transfers without a DPA flag. |
+| Retention expiry and active deletion status | s.23 | Heading verified | Flags records whose retention expiry has passed but remain active. |
+| Lawful basis / missing consent evidence | s.26 | Heading verified | Flags consent-based records with no granted consent event. |
+| Consent withdrawal followed by activity | s.28 | Heading verified | Flags same-purpose activity while the latest consent event is withdrawn. |
+| Vendor DPA / processor contract control | s.56 | Heading verified | Supports a control test for a missing vendor contract flag. |
+| Encryption and security controls | s.62 | Heading verified | Flags unencrypted identity and biometric fields. |
+| International transfer control | s.74 | Heading verified | Flags active non-BW hosting transfers without a DPA flag. |
 
 No deadline, penalty amount, or detailed legal test is asserted in v1. If the full text or IDPC guidance is later reviewed, the controls should be revalidated and the table updated.
